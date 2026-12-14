@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Akki\SyliusSlimpayPlugin\OrderPay\Provider;
 
 use Sylius\Bundle\PaymentBundle\Provider\HttpResponseProviderInterface;
-use Sylius\Bundle\ResourceBundle\Controller\RequestConfiguration;
+use Symfony\Component\HttpFoundation\Request;
 use Sylius\Component\Payment\Model\PaymentRequestInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,14 +19,14 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class CaptureHttpResponseProvider implements HttpResponseProviderInterface
 {
     public function supports(
-        RequestConfiguration $requestConfiguration,
+        Request $request,
         PaymentRequestInterface $paymentRequest,
     ): bool {
         return PaymentRequestInterface::STATE_PROCESSING === $paymentRequest->getState();
     }
 
     public function getResponse(
-        RequestConfiguration $requestConfiguration,
+        Request $request,
         PaymentRequestInterface $paymentRequest,
     ): Response {
         $data = $paymentRequest->getResponseData();
