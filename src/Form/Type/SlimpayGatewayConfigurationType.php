@@ -29,19 +29,19 @@ final class SlimpayGatewayConfigurationType extends AbstractType
             ->add('app_id', TextType::class, [
                 'label' => 'akki.slimpay.app_id',
                 'constraints' => [
-                    new NotBlank(['message' => 'akki.slimpay.app_id.not_blank', 'groups' => ['sylius']]),
+                    new NotBlank(message: 'akki.slimpay.app_id.not_blank', groups: ['sylius']),
                 ],
             ])
             ->add('app_secret', TextType::class, [
                 'label' => 'akki.slimpay.app_secret',
                 'constraints' => [
-                    new NotBlank(['message' => 'akki.slimpay.app_secret.not_blank', 'groups' => ['sylius']]),
+                    new NotBlank(message: 'akki.slimpay.app_secret.not_blank', groups: ['sylius']),
                 ],
             ])
             ->add('creditor_reference', TextType::class, [
                 'label' => 'akki.slimpay.creditor_reference',
                 'constraints' => [
-                    new NotBlank(['message' => 'akki.slimpay.creditor_reference.not_blank', 'groups' => ['sylius']]),
+                    new NotBlank(message: 'akki.slimpay.creditor_reference.not_blank', groups: ['sylius']),
                 ],
             ])
             ->add('sandbox', ChoiceType::class, [
@@ -54,7 +54,7 @@ final class SlimpayGatewayConfigurationType extends AbstractType
             ->add('default_checkout_mode', TextType::class, [
                 'label' => 'akki.slimpay.default_checkout_mode',
                 'constraints' => [
-                    new NotBlank(['message' => 'akki.slimpay.default_checkout_mode.not_blank', 'groups' => ['sylius']]),
+                    new NotBlank(message: 'akki.slimpay.default_checkout_mode.not_blank', groups: ['sylius']),
                 ],
             ])
         ;
