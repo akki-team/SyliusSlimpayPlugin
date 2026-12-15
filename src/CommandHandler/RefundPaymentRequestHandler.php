@@ -19,7 +19,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  * Rembourse le paiement par un virement SEPA (`create-payouts`) sur le mandat signé.
  *
  * Reprend `RefundAction` (Payum) de KiosqueMag 1.14 : remboursement total, référence
- * `Refund KiosqueMag N°{numéro}`, schéma `SEPA.CREDIT_TRANSFER`, libellé et date d'exécution lus
+ * référence configurable (`refund_reference` de la passerelle, `Refund N°{numéro}` par défaut), schéma `SEPA.CREDIT_TRANSFER`, libellé et date d'exécution lus
  * dans les `details`, virement rangé dans `details.payment`. Un écart, voulu : le montant part en
  * euros (`amount / 100`, comme le prélèvement de `signMandate()`), là où 1.14 envoyait des centimes,
  * soit cent fois la somme.
@@ -31,6 +31,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler(bus: 'sylius.payment_request.command_bus')]
 final readonly class RefundPaymentRequestHandler
 {
+    /** Référence du virement si la passerelle n'en configure pas (`%s` = numéro de commande). */
+    public const DEFAULT_REFUND_REFERENCE = 'Refund N°%s';
+
     public function __construct(
         private PaymentRequestProviderInterface $paymentRequestProvider,
         private ClientFactoryInterface $clientFactory,
@@ -51,11 +54,16 @@ final readonly class RefundPaymentRequestHandler
             throw new \LogicException(sprintf('Slimpay refund: payment %s has no mandate reference.', (string) $payment->getId()));
         }
 
+        $refundReference = $paymentRequest->getMethod()->getGatewayConfig()?->getConfig()['refund_reference'] ?? '';
+        if ('' === $refundReference) {
+            $refundReference = self::DEFAULT_REFUND_REFERENCE;
+        }
+
         $payout = $this->clientFactory->createFromPaymentMethod($paymentRequest->getMethod())->refundPayment(
             Constants::PAYMENT_SCHEME_SEPA_CREDIT_TRANSFER,
             $mandateReference,
             [
-                'reference' => sprintf('Refund KiosqueMag N°%s', (string) $payment->getOrder()?->getNumber()),
+                'reference' => sprintf($refundReference, (string) $payment->getOrder()?->getNumber()),
                 'amount' => (int) $payment->getAmount() / 100,
                 'currency' => $payment->getCurrencyCode(),
                 'scheme' => Constants::PAYMENT_SCHEME_SEPA_CREDIT_TRANSFER,

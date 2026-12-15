@@ -57,6 +57,11 @@ final class SlimpayGatewayConfigurationType extends AbstractType
                     new NotBlank(message: 'akki.slimpay.default_checkout_mode.not_blank', groups: ['sylius']),
                 ],
             ])
+            ->add('refund_reference', TextType::class, [
+                'label' => 'akki.slimpay.refund_reference',
+                'help' => 'akki.slimpay.refund_reference_help',
+                'required' => false,
+            ])
         ;
     }
 }

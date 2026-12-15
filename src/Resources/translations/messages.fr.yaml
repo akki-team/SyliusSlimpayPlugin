@@ -6,5 +6,7 @@ akki:
         creditor_reference: Référence créditeur
         sandbox: Bac à sable
         default_checkout_mode: Mode de checkout
+        refund_reference: Référence des remboursements
+        refund_reference_help: "%s = numéro de commande. Vide : « Refund N°%s »."
         'no': Non
         'yes': Oui

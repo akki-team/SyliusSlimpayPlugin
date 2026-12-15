@@ -24,6 +24,7 @@ final class Entities
         'creditor_reference' => 'mondadori',
         'sandbox' => true,
         'default_checkout_mode' => 'redirect',
+        'refund_reference' => 'Refund KiosqueMag N°%s',
     ];
 
     /** Paiement 1234 de 12,50 € de la commande 000042, client 7, adresse avec complément. */

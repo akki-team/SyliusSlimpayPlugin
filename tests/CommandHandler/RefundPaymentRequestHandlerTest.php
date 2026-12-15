@@ -71,6 +71,21 @@ final class RefundPaymentRequestHandlerTest extends TestCase
         self::assertSame([], $stateMachine->applied);
     }
 
+    #[Test]
+    public function sans_reference_configuree_le_virement_porte_une_reference_neutre(): void
+    {
+        $payment = Entities::kmPayment();
+        $config = Entities::CONFIG;
+        unset($config['refund_reference']);
+        $payment->setMethod(Entities::paymentMethod(config: $config));
+        $payment->setDetails(['mandate_reference' => '1234_2026_12_15_10_30_00']);
+        $api = new RecordingApi(['create-payouts' => Resource::fromJson(['id' => 'payout-2'])]);
+
+        $this->handle(Entities::paymentRequest($payment, PaymentRequest::ACTION_REFUND), $api);
+
+        self::assertSame('Refund N°000042', $api->calls[0]['fields']['reference']);
+    }
+
     private function handle(PaymentRequest $paymentRequest, RecordingApi $api, ?RecordingStateMachine $stateMachine = null): void
     {
         $provider = $this->createStub(PaymentRequestProviderInterface::class);

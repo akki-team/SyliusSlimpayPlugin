@@ -6,5 +6,7 @@ akki:
         creditor_reference: Creditor reference
         sandbox: Sandbox
         default_checkout_mode: Checkout mode
+        refund_reference: Refund reference
+        refund_reference_help: "%s = order number. Empty: \"Refund N°%s\"."
         'no': 'No'
         'yes': 'Yes'
