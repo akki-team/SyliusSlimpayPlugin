@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Akki\SyliusSlimpayPlugin\Provider;
 
+use Akki\SyliusSlimpayPlugin\Model\CancelUrlAwareInterface;
 use Sylius\Component\Core\Model\PaymentInterface;
 
 /**
@@ -17,6 +18,9 @@ use Sylius\Component\Core\Model\PaymentInterface;
  *
  * `amount' vaut 0 et non le total de la commande : c'est un mandat, pas un prelevement. Le
  * montant est appele plus tard par Magellan.
+ *
+ * `cancel_url' vient de `Order::getCancelUrl()' quand la commande la porte (KiosqueMag), vide sinon,
+ * comme en 1.14. `mandate_reference' (la RUM) est posee par le gestionnaire de capture.
  */
 final readonly class PaymentDetailsProvider implements PaymentDetailsProviderInterface
 {
@@ -44,11 +48,12 @@ final readonly class PaymentDetailsProvider implements PaymentDetailsProviderInt
             'first_name' => $address?->getFirstName(),
             'last_name' => $address?->getLastName(),
             'address1' => $address?->getStreet(),
-            'address2' => $address?->getCompany() ?? '',
+            'address2' => MandateFieldsProvider::provideStreet2($address),
             'city' => $address?->getCity(),
             'zip' => $address?->getPostcode(),
             'country' => $address?->getCountryCode(),
             'return_url' => $returnUrl,
+            'cancel_url' => $order instanceof CancelUrlAwareInterface ? (string) $order->getCancelUrl() : '',
         ];
     }
 }

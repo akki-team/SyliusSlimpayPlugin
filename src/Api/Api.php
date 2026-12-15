@@ -51,18 +51,23 @@ class Api
      * @param string $returnUrl
      * @param int $amount
      * @param string $currency
-     * @param string|null $mandateReference
+     * @param string|null $mandateReference RUM ; null laisse Slimpay fabriquer la sienne (branche `uh`)
+     * @param string|null $cancelUrl renseignée : `failureUrl`/`cancelUrl`, et le retour en `successUrl` (KiosqueMag 1.14)
      *
      * @return Resource
      * @throws Exception
      */
-    public function signMandate($subscriberReference, $paymentSchema, array $mandateFields, string $returnUrl, int $amount = 0, string $currency = '', ?string $mandateReference = null)
+    public function signMandate($subscriberReference, $paymentSchema, array $mandateFields, string $returnUrl, int $amount = 0, string $currency = '', ?string $mandateReference = null, ?string $cancelUrl = null)
     {
+        $mandate = ['signatory' => $mandateFields];
+        if (null !== $mandateReference) {
+            $mandate = ['reference' => $mandateReference] + $mandate;
+        }
+
         $fields = [
             'started' => true,
             'locale' => null,
             'paymentScheme' => $paymentSchema,
-            'returnUrl' => $returnUrl,
             'creditor' => [
                 'reference' => $this->options['creditor_reference']
             ],
@@ -73,13 +78,18 @@ class Api
                 [
                     'type' => Constants::ITEM_TYPE_SIGN_MANDATE,
                     'action' => Constants::ITEM_ACTION_SIGN,
-                    'mandate' => [
-//                        'reference' => $mandateReference,
-                        'signatory' => $mandateFields
-                    ]
+                    'mandate' => $mandate,
                 ]
             ]
         ];
+
+        if (null === $cancelUrl || '' === $cancelUrl) {
+            $fields['returnUrl'] = $returnUrl;
+        } else {
+            $fields['failureUrl'] = $cancelUrl;
+            $fields['successUrl'] = $returnUrl;
+            $fields['cancelUrl'] = $cancelUrl;
+        }
 
         if ($amount > 0)
         {
@@ -332,9 +342,9 @@ class Api
     protected function doRequest(
         $method,
         $follow,
-        array $fields = null,
-        Resource $resource = null,
-        array $urlVariables = null
+        ?array $fields = null,
+        ?Resource $resource = null,
+        ?array $urlVariables = null
     ) {
         $rel = new CustomRel($this->getRelationsNamespace() . $follow);
 
