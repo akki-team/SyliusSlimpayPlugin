@@ -86,7 +86,8 @@ fabriquée par le site (branche `uh`) n'est pas retrouvable : 404.
 ### Remboursement
 
 Demande `refund` : virement `create-payouts` sur le mandat (`details.mandate_reference`, à défaut la
-RUM du paiement), montant total du paiement, référence `Refund KiosqueMag N°{numéro}`, libellé et
+RUM du paiement), montant total du paiement, référence `refund_reference` de la
+passerelle (`Refund N°%s` par défaut, `%s` = numéro de commande), libellé et
 date d'exécution lus dans les `details` ; le virement est rangé dans `details.payment`, comme en
 1.14. **Écart voulu** : le montant part en euros (`amount / 100`) ; 1.14 envoyait des centimes.
 
