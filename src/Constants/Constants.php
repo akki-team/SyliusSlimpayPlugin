@@ -5,6 +5,8 @@ namespace Akki\SyliusSlimpayPlugin\Constants;
 
 class Constants
 {
+    const FACTORY_NAME = 'slimpay';
+
     const PAYMENT_SCHEME_SEPA_DIRECT_DEBIT_CORE = 'SEPA.DIRECT_DEBIT.CORE';
     const PAYMENT_SCHEME_SEPA_DIRECT_DEBIT_B2B = 'SEPA.DIRECT_DEBIT.B2B';
     const PAYMENT_SCHEME_BACS_DIRECT_DEBIT = 'BACS.DIRECT_DEBIT';

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Akki\SyliusSlimpayPlugin\CommandProvider\CapturePaymentRequestCommandProvider;
+use Akki\SyliusSlimpayPlugin\CommandProvider\RefundPaymentRequestCommandProvider;
 use Akki\SyliusSlimpayPlugin\CommandProvider\StatusPaymentRequestCommandProvider;
 use Akki\SyliusSlimpayPlugin\OrderPay\Provider\CaptureHttpResponseProvider;
 use Sylius\Bundle\PaymentBundle\CommandProvider\ActionsCommandProvider;
@@ -31,11 +32,11 @@ return static function (ContainerConfigurator $container): void {
         )
     ;
 
-    // Les attributs font le reste : #[AsGatewayConfigurationType] sur le formulaire et
-    // #[AsMessageHandler] sur les gestionnaires.
+    // Les attributs font le reste : #[AsGatewayConfigurationType] sur le formulaire,
+    // #[AsMessageHandler] sur les gestionnaires, #[AsNotifyPaymentProvider] et #[AsController].
     $services->load('Akki\\SyliusSlimpayPlugin\\', __DIR__ . '/../../*')
         ->exclude([
-            __DIR__ . '/../../{Command,Constants,DependencyInjection,Resources,Util}',
+            __DIR__ . '/../../{Command,Constants,DependencyInjection,Model,Resources,Util}',
             __DIR__ . '/../../AkkiSyliusSlimpayPlugin.php',
         ])
     ;
@@ -54,7 +55,11 @@ return static function (ContainerConfigurator $container): void {
         ->tag('akki.slimpay.command_provider', ['action' => PaymentRequestInterface::ACTION_AUTHORIZE]);
 
     $services->set('akki.slimpay.command_provider.status', StatusPaymentRequestCommandProvider::class)
-        ->tag('akki.slimpay.command_provider', ['action' => PaymentRequestInterface::ACTION_STATUS]);
+        ->tag('akki.slimpay.command_provider', ['action' => PaymentRequestInterface::ACTION_STATUS])
+        ->tag('akki.slimpay.command_provider', ['action' => PaymentRequestInterface::ACTION_NOTIFY]);
+
+    $services->set('akki.slimpay.command_provider.refund', RefundPaymentRequestCommandProvider::class)
+        ->tag('akki.slimpay.command_provider', ['action' => PaymentRequestInterface::ACTION_REFUND]);
 
     $services->set('akki.slimpay.provider.http_response', ActionsHttpResponseProvider::class)
         ->args([
